@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Knowledge Assistant — Wireframe &amp; React Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-900:#0F2A44;
+    --blue-800:#163D5E;
+    --blue-600:#2D6E9E;
+    --blue-400:#5FA3D6;
+    --blue-200:#BEDBF0;
+    --paper:#EAF2FA;
+    --paper-line:#CFE2F3;
+    --white:#FFFFFF;
+    --ink:#0F2A44;
+    --ink-soft:#3E5C74;
+    --accent:#D9822B;
+    --accent-100:#FBEADA;
+    --green-600:#2F9E64;
+    --green-100:#DCF3E6;
+    --red-600:#D14343;
+    --red-100:#FBE3E3;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  .icon{ width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; vertical-align:-2px; }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .shell{
+    display:grid;
+    grid-template-columns:240px minmax(0,1fr);
+    max-width:1180px;
+    margin:0 auto;
+    min-height:100vh;
+  }
+  /* Sidebar */
+  nav.toc{
+    position:sticky;
+    top:0;
+    align-self:start;
+    height:100vh;
+    overflow-y:auto;
+    padding:32px 20px;
+    border-right:2px dashed var(--blue-400);
+  }
+  .toc-brand{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--blue-600);
+    margin:0 0 4px;
+  }
+  .toc-title{
+    font-size:18px;
+    font-weight:600;
+    color:var(--blue-900);
+    margin:0 0 24px;
+    line-height:1.3;
+  }
+  .toc a{
+    display:block;
+    font-size:13px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    padding:7px 10px;
+    border-radius:4px;
+    margin-bottom:2px;
+    border-left:2px solid transparent;
+  }
+  .toc a:hover{ background:var(--white); border-left-color:var(--blue-400); color:var(--blue-800); }
+  .toc .section-label{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--blue-600);
+    margin:20px 0 6px 10px;
+  }
+
+  /* Main content */
+  main{ padding:48px 56px 96px; }
+  header.doc-header{ margin-bottom:48px; }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--blue-600);
+    margin:0 0 10px;
+  }
+  h1.doc-title{
+    font-size:34px;
+    line-height:1.15;
+    color:var(--blue-900);
+    margin:0 0 12px;
+    font-weight:600;
+  }
+  .doc-sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    max-width:640px;
+    line-height:1.6;
+    margin:0;
+  }
+
+  section{ margin-bottom:64px; scroll-margin-top:24px; }
+  h2.section-title{
+    font-size:12px;
+    font-family:var(--mono);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color:var(--blue-600);
+    border-bottom:2px dashed var(--blue-400);
+    padding-bottom:10px;
+    margin:0 0 28px;
+  }
+  h3.screen-title{
+    font-size:20px;
+    color:var(--blue-900);
+    margin:0 0 4px;
+    font-weight:600;
+  }
+  p.screen-purpose{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0 0 20px;
+  }
+
+  /* Blueprint card wrapping each wireframe screen */
+  .blueprint-card{
+    background:var(--white);
+    border:1.5px solid var(--blue-600);
+    border-radius:6px;
+    position:relative;
+    padding:20px;
+    margin-bottom:20px;
+  }
+  .blueprint-card::before, .blueprint-card::after,
+  .blueprint-card .corner-br, .blueprint-card .corner-bl{
+    content:"";
+    position:absolute;
+    width:14px; height:14px;
+    border-color:var(--blue-600);
+    border-style:solid;
+  }
+  .blueprint-card::before{ top:-1.5px; left:-1.5px; border-width:2px 0 0 2px; }
+  .blueprint-card::after{ top:-1.5px; right:-1.5px; border-width:2px 2px 0 0; }
+  .blueprint-card .corner-bl{ bottom:-1.5px; left:-1.5px; border-width:0 0 2px 2px; }
+  .blueprint-card .corner-br{ bottom:-1.5px; right:-1.5px; border-width:0 2px 2px 0; }
+  .spec-tag{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--blue-600);
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    padding:3px 8px;
+    border-radius:3px;
+    display:inline-block;
+    margin-bottom:14px;
+  }
+
+  /* button system */
+  .btn{ font-family:var(--mono); font-size:11.5px; font-weight:500; border-radius:5px; padding:7px 13px; display:inline-flex; align-items:center; gap:6px; border:1.5px solid transparent; line-height:1; white-space:nowrap; }
+  .btn-primary{ background:var(--blue-800); color:var(--white); }
+  .btn-secondary{ background:var(--white); border-color:var(--blue-600); color:var(--blue-800); }
+  .btn-success{ background:var(--green-600); color:var(--white); }
+  .btn-danger{ background:var(--white); border-color:var(--red-100); color:var(--red-600); }
+  .btn-danger-fill{ background:var(--red-600); color:var(--white); }
+  .btn-icon{ padding:7px; border-radius:5px; }
+  .btn-round{ border-radius:50%; width:36px; height:36px; padding:0; justify-content:center; }
+
+  /* legend */
+  .legend{ display:flex; flex-wrap:wrap; gap:10px 22px; background:var(--white); border:1px solid var(--paper-line); border-radius:6px; padding:14px 18px; margin-bottom:40px; }
+  .legend-item{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .legend-swatch{ width:14px; height:14px; border-radius:4px; flex-shrink:0; }
+
+  /* screen-1: login */
+  .login-mock{ max-width:280px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+  .login-mock .app-name{ height:14px; width:55%; margin:0 auto 6px; background:var(--paper); border:1px dashed var(--blue-400); border-radius:3px; }
+  .fake-input{ height:34px; border:1px dashed var(--blue-400); border-radius:4px; background:var(--paper); font-family:var(--mono); font-size:11px; color:var(--ink-soft); display:flex; align-items:center; gap:7px; padding:0 10px; }
+  .fake-input .icon{ color:var(--blue-600); }
+  .fake-btn{ height:36px; border-radius:4px; background:var(--blue-800); color:var(--white); font-size:13px; font-weight:500; display:flex; align-items:center; justify-content:center; }
+  .fake-btn.ghost{ background:transparent; border:1.5px solid var(--blue-600); color:var(--blue-800); }
+  .fine-link{ font-family:var(--mono); font-size:11px; color:var(--blue-600); text-align:center; }
+
+  /* screen-2 / 3: topbar + sidebar + content grid */
+  .app-frame{ border:1px dashed var(--blue-400); border-radius:4px; overflow:hidden; }
+  .app-topbar{ display:flex; align-items:center; justify-content:space-between; background:var(--blue-900); padding:9px 14px; }
+  .app-topbar .logo-mark{ width:20px; height:20px; border-radius:5px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--white); }
+  .app-topbar .logo-group{ display:flex; align-items:center; gap:9px; }
+  .app-topbar .logo-name{ font-family:var(--mono); font-size:11.5px; color:var(--white); letter-spacing:.03em; }
+  .app-topbar .topbar-right{ display:flex; align-items:center; gap:12px; }
+  .app-topbar .icon{ color:var(--blue-200); }
+  .avatar-dot{ width:22px; height:22px; border-radius:50%; background:var(--blue-400); color:var(--blue-900); font-family:var(--mono); font-size:9.5px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .app-grid{ display:grid; grid-template-columns:130px minmax(0,1fr); }
+  .app-sidebar{ background:var(--paper); padding:14px 10px; display:flex; flex-direction:column; gap:4px; border-right:1px dashed var(--blue-400); }
+  .nav-item{ font-family:var(--mono); font-size:11px; padding:8px 9px; border-radius:5px; color:var(--ink-soft); display:flex; align-items:center; gap:8px; border-left:2px solid transparent; }
+  .nav-item.active{ background:var(--blue-200); color:var(--blue-900); font-weight:500; border-left-color:var(--blue-800); }
+  .app-main{ padding:16px; }
+  .row-between{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .doc-row{ display:flex; align-items:center; justify-content:space-between; border:1px dashed var(--blue-400); border-radius:4px; padding:8px 8px 8px 12px; margin-bottom:7px; font-family:var(--mono); font-size:12px; color:var(--ink-soft); background:var(--paper); }
+  .doc-row .doc-name{ display:flex; align-items:center; gap:8px; color:var(--blue-800); }
+
+  /* chat screen */
+  .chat-thread{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .bubble{ max-width:72%; padding:9px 12px; border-radius:6px; font-size:12.5px; line-height:1.5; }
+  .bubble.user{ align-self:flex-end; background:var(--blue-800); color:var(--white); }
+  .bubble.ai{ align-self:flex-start; background:var(--paper); border:1px dashed var(--blue-400); color:var(--ink-soft); }
+  .bubble .source-tag{ display:flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10px; margin-top:7px; color:var(--blue-600); }
+  .chat-input-row{ display:flex; gap:8px; }
+  .chat-input-row .fake-input{ flex:1; }
+
+  /* upload modal */
+  .modal-backdrop{ background:rgba(15,42,68,0.4); border-radius:6px; padding:24px; display:flex; align-items:center; justify-content:center; }
+  .modal-box{ width:260px; background:var(--white); border:1.5px solid var(--blue-600); border-radius:6px; padding:16px; }
+  .dropzone{ border:1.5px dashed var(--blue-400); border-radius:4px; padding:22px 10px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--blue-600); margin-bottom:12px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .dropzone .icon{ width:20px; height:20px; color:var(--blue-400); }
+  .modal-actions{ display:flex; gap:8px; justify-content:flex-end; }
+
+  /* states + flow notes */
+  .meta-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:8px; }
+  .meta-box{ background:var(--white); border:1px solid var(--paper-line); border-left:3px solid var(--blue-600); border-radius:4px; padding:12px 14px; }
+  .meta-box h4{ font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--blue-600); margin:0 0 8px; }
+  .meta-box ul{ margin:0; padding-left:16px; font-size:12.5px; color:var(--ink-soft); line-height:1.7; }
+  .flow-note{ font-family:var(--mono); font-size:12px; color:var(--blue-800); background:var(--paper); border:1px dashed var(--blue-400); border-radius:4px; padding:10px 12px; margin-top:12px; }
+
+  /* cross-screen rules */
+  .rules-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .rule-card{ background:var(--white); border:1px solid var(--paper-line); border-radius:6px; padding:16px; position:relative; }
+  .rule-num{ font-family:var(--mono); font-size:24px; font-weight:600; color:var(--blue-200); position:absolute; top:10px; right:14px; }
+  .rule-card p{ font-size:13px; color:var(--ink-soft); line-height:1.6; margin:0; padding-right:30px; }
+
+  /* weekly plan */
+  .week-columns{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .week-card{ background:var(--white); border:1px solid var(--paper-line); border-radius:6px; padding:16px; display:flex; flex-direction:column; }
+  .week-card .wk-num{ font-family:var(--mono); font-size:11px; color:var(--white); background:var(--blue-800); border-radius:3px; padding:3px 8px; display:inline-block; width:fit-content; margin-bottom:10px; }
+  .week-card .wk-dates{ font-family:var(--mono); font-size:10.5px; color:var(--blue-600); margin:0 0 10px; }
+  .week-card h4{ font-size:14.5px; color:var(--blue-900); margin:0 0 10px; font-weight:600; line-height:1.35; }
+  .week-card .wk-block{ margin-bottom:10px; }
+  .week-card .wk-block-label{ font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--blue-600); margin:0 0 4px; }
+  .week-card .wk-block p{ font-size:11.5px; color:var(--ink-soft); line-height:1.55; margin:0; }
+  .week-card .wk-deliverable{ margin-top:auto; padding-top:10px; border-top:1px dashed var(--paper-line); }
+  .week-card .wk-deliverable p{ font-size:11.5px; color:var(--blue-800); font-weight:500; line-height:1.5; margin:0; }
+  .milestone-badge{ font-family:var(--mono); font-size:10px; color:var(--white); background:var(--accent); border-radius:3px; padding:2px 7px; display:inline-block; margin-top:6px; }
+
+  footer.doc-footer{ font-family:var(--mono); font-size:11px; color:var(--blue-600); border-top:2px dashed var(--blue-400); padding-top:20px; margin-top:24px; }
+
+  @media (max-width:900px){
+    .shell{ grid-template-columns:1fr; }
+    nav.toc{ position:relative; height:auto; border-right:none; border-bottom:2px dashed var(--blue-400); }
+    main{ padding:32px 24px 64px; }
+    .app-grid{ grid-template-columns:90px minmax(0,1fr); }
+    .app-topbar .logo-name{ display:none; }
+    .legend{ gap:10px 16px; }
+    .rules-grid{ grid-template-columns:1fr; }
+    .week-columns{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <nav class="toc">
+    <p class="toc-brand">Spec sheet</p>
+    <p class="toc-title">AI Knowledge Assistant — Frontend</p>
+
+    <p class="section-label">Wireframe</p>
+    <a href="#screen-1">01 — Login / register</a>
+    <a href="#screen-2">02 — Dashboard</a>
+    <a href="#screen-3">03 — Chat</a>
+    <a href="#screen-4">04 — Upload modal</a>
+    <a href="#rules">Cross-screen rules</a>
+
+    <p class="section-label">React plan</p>
+    <a href="#week-14">Week 14</a>
+    <a href="#week-15">Week 15</a>
+    <a href="#week-16">Week 16</a>
+    <a href="#week-17">Week 17</a>
+  </nav>
+
+  <main>
+    <header class="doc-header">
+      <p class="eyebrow">Companion doc · Weeks 14–17</p>
+      <h1 class="doc-title">Wireframe &amp; React weekly plan</h1>
+      <p class="doc-sub">Low-fidelity screen specs for the AI Knowledge Assistant app, paired with the four-week React build track that turns them into a working frontend wired to the FastAPI backend.</p>
+    </header>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--blue-800);"></span>Primary — main action (log in, send)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--white); border:1.5px solid var(--blue-600);"></span>Secondary — neutral action (cancel)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--green-600);"></span>Success — confirms / adds (upload)</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--white); border:1.5px solid var(--red-100);"></span>Danger — destructive (delete)</div>
+    </div>
+
+    <!-- SCREEN 1 -->
+    <section id="screen-1">
+      <h2 class="section-title">Part 1 — Wireframe · Screen 01</h2>
+      <h3 class="screen-title">Login / register</h3>
+      <p class="screen-purpose">Authenticate the user before they can reach any app data.</p>
+
+      <div class="blueprint-card">
+        <span class="corner-bl"></span><span class="corner-br"></span>
+        <span class="spec-tag">Layout · centered card, ~280px</span>
+        <div class="login-mock">
+          <div class="app-name"></div>
+          <div class="fake-input"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</div>
+          <div class="fake-input"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Password</div>
+          <button class="btn btn-primary" style="justify-content:center; height:36px; font-size:12.5px;">Log in</button>
+          <p class="fine-link">Don't have an account? <span style="color:var(--blue-800); font-weight:600;">Register</span></p>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <h4>Elements</h4>
+          <ul>
+            <li>Email + password inputs</li>
+            <li>Primary "Log in" button</li>
+            <li>Toggle link to Register (name + confirm password fields)</li>
+          </ul>
+        </div>
+        <div class="meta-box">
+          <h4>States</h4>
+          <ul>
+            <li>Empty / invalid field — inline error</li>
+            <li>Wrong credentials — banner above form</li>
+            <li>Loading — button spinner, disabled</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flow-note">→ Successful login/register redirects to Dashboard (Screen 02) and stores the JWT in memory/context.</div>
+    </section>
+
+    <!-- SCREEN 2 -->
+    <section id="screen-2">
+      <h2 class="section-title">Part 1 — Wireframe · Screen 02</h2>
+      <h3 class="screen-title">Dashboard (document library)</h3>
+      <p class="screen-purpose">Home base after login — manage uploaded documents, navigate to Chat.</p>
+
+      <div class="blueprint-card">
+        <span class="corner-bl"></span><span class="corner-br"></span>
+        <span class="spec-tag">Layout · topbar + sidebar + content grid</span>
+        <div class="app-frame">
+          <div class="app-topbar">
+            <div class="logo-group">
+              <span class="logo-mark"><svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--white);"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4 2.3-7.1-6-4.4h7.6z"/></svg></span>
+              <span class="logo-name">AI Knowledge Assistant</span>
+            </div>
+            <div class="topbar-right">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+              <span class="avatar-dot">MR</span>
+            </div>
+          </div>
+          <div class="app-grid">
+            <div class="app-sidebar">
+              <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Documents</div>
+              <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat</div>
+              <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Account</div>
+            </div>
+            <div class="app-main">
+              <div class="row-between">
+                <div class="app-name" style="width:120px; height:0; background:none; border:none;"></div>
+                <button class="btn btn-success"><svg class="icon" viewBox="0 0 24 24" style="stroke:var(--white);"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>Upload</button>
+              </div>
+              <div class="doc-row">
+                <span class="doc-name"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Research_notes.pdf</span>
+                <button class="btn btn-danger btn-icon"><svg class="icon" viewBox="0 0 24 24" style="stroke:var(--red-600);"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button>
+              </div>
+              <div class="doc-row">
+                <span class="doc-name"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Contract_v2.pdf</span>
+                <button class="btn btn-danger btn-icon"><svg class="icon" viewBox="0 0 24 24" style="stroke:var(--red-600);"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <h4>Elements</h4>
+          <ul>
+            <li>Persistent sidebar nav (Documents / Chat / Account)</li>
+            <li>"+ Upload" button, top-right</li>
+            <li>Document rows: filename, date, delete icon</li>
+          </ul>
+        </div>
+        <div class="meta-box">
+          <h4>States</h4>
+          <ul>
+            <li>Loading list — skeleton rows</li>
+            <li>Empty list — "No documents yet" + Upload CTA</li>
+            <li>Delete — inline confirm, not a full modal</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flow-note">→ "+ Upload" opens Screen 04. Clicking "Chat" in the sidebar goes to Screen 03.</div>
+    </section>
+
+    <!-- SCREEN 3 -->
+    <section id="screen-3">
+      <h2 class="section-title">Part 1 — Wireframe · Screen 03</h2>
+      <h3 class="screen-title">Chat</h3>
+      <p class="screen-purpose">Core value of the app — ask questions, get answers grounded in the user's documents.</p>
+
+      <div class="blueprint-card">
+        <span class="corner-bl"></span><span class="corner-br"></span>
+        <span class="spec-tag">Layout · topbar + sidebar + thread + input bar</span>
+        <div class="app-frame">
+          <div class="app-topbar">
+            <div class="logo-group">
+              <span class="logo-mark"><svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--white);"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4 2.3-7.1-6-4.4h7.6z"/></svg></span>
+              <span class="logo-name">AI Knowledge Assistant</span>
+            </div>
+            <div class="topbar-right">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+              <span class="avatar-dot">MR</span>
+            </div>
+          </div>
+          <div class="app-grid">
+            <div class="app-sidebar">
+              <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Documents</div>
+              <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat</div>
+              <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Account</div>
+            </div>
+            <div class="app-main">
+              <div class="chat-thread">
+                <div class="bubble user">What's the termination clause in the contract?</div>
+                <div class="bubble ai">Per section 4.2, either party may terminate with 30 days notice...
+                  <span class="source-tag"><svg class="icon" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Contract_v2.pdf</span>
+                </div>
+              </div>
+              <div class="chat-input-row">
+                <div class="fake-input">Ask a question...</div>
+                <button class="btn btn-primary btn-round"><svg class="icon" viewBox="0 0 24 24" style="stroke:var(--white); width:15px; height:15px;"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <h4>Elements</h4>
+          <ul>
+            <li>Scrolling thread — user right, AI left-aligned</li>
+            <li>Source-document tag on every AI answer</li>
+            <li>Input + send button pinned to bottom</li>
+          </ul>
+        </div>
+        <div class="meta-box">
+          <h4>States</h4>
+          <ul>
+            <li>AI "thinking" — typing indicator</li>
+            <li>Empty thread — "Ask something about your documents"</li>
+            <li>Failed request — inline retry option</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flow-note">→ Message send: optimistic user bubble renders first, AI bubble streams/loads in below it.</div>
+    </section>
+
+    <!-- SCREEN 4 -->
+    <section id="screen-4">
+      <h2 class="section-title">Part 1 — Wireframe · Screen 04</h2>
+      <h3 class="screen-title">Upload modal</h3>
+      <p class="screen-purpose">Add a new document without leaving the Dashboard.</p>
+
+      <div class="blueprint-card">
+        <span class="corner-bl"></span><span class="corner-br"></span>
+        <span class="spec-tag">Layout · centered modal, dimmed backdrop</span>
+        <div class="modal-backdrop">
+          <div class="modal-box">
+            <div class="dropzone">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>
+              Drop a PDF or click to browse
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-secondary">Cancel</button>
+              <button class="btn btn-success"><svg class="icon" viewBox="0 0 24 24" style="stroke:var(--white);"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>Upload</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <h4>Elements</h4>
+          <ul>
+            <li>Dashed drop-zone (drag-and-drop + click-to-browse)</li>
+            <li>Filename preview once selected</li>
+            <li>Cancel / Upload actions</li>
+          </ul>
+        </div>
+        <div class="meta-box">
+          <h4>States</h4>
+          <ul>
+            <li>No file — Upload disabled or validates on click</li>
+            <li>Uploading — progress bar replaces drop-zone</li>
+            <li>Failed — inline error, modal stays open to retry</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flow-note">→ Successful upload closes the modal; the new document appears in Screen 02's list.</div>
+    </section>
+
+    <!-- CROSS SCREEN RULES -->
+    <section id="rules">
+      <h2 class="section-title">Part 1 — Cross-screen design rules</h2>
+      <div class="rules-grid">
+        <div class="rule-card"><span class="rule-num">01</span><p>Sidebar nav is identical and persistent on Dashboard and Chat — it's the app's spine, don't rebuild it per screen.</p></div>
+        <div class="rule-card"><span class="rule-num">02</span><p>Every AI answer in Chat must show its source document — this is what makes the RAG output trustworthy.</p></div>
+        <div class="rule-card"><span class="rule-num">03</span><p>Upload is a modal, never a separate route — keeps the flow to one click from Dashboard.</p></div>
+        <div class="rule-card"><span class="rule-num">04</span><p>Design empty and loading states for every screen up front — they're most of what a new user actually sees.</p></div>
+      </div>
+    </section>
+
+    <!-- REACT WEEKLY PLAN -->
+    <section id="week-plan">
+      <h2 class="section-title">Part 2 — React weekly plan · Weeks 14–17</h2>
+      <div class="week-columns">
+
+        <div class="week-card" id="week-14">
+          <span class="wk-num">Week 14</span>
+          <p class="wk-dates">01/12 – 07/12</p>
+          <h4>React fundamentals &amp; wireframe implementation</h4>
+          <div class="wk-block">
+            <p class="wk-block-label">Learn</p>
+            <p>JSX, components, props vs state, useState/useEffect, Vite setup, file structure</p>
+          </div>
+          <div class="wk-block">
+            <p class="wk-block-label">Implement</p>
+            <p>Scaffold the app; build all 4 screens as static components with placeholder data — no API calls yet</p>
+          </div>
+          <div class="wk-deliverable"><p>Navigable app matching the wireframe on localhost:5173</p></div>
+        </div>
+
+        <div class="week-card" id="week-15">
+          <span class="wk-num">Week 15</span>
+          <p class="wk-dates">08/12 – 14/12</p>
+          <h4>Routing, auth &amp; API integration</h4>
+          <div class="wk-block">
+            <p class="wk-block-label">Learn</p>
+            <p>React Router, fetch/axios, storing JWT in memory/Context (avoid localStorage), handling 401s</p>
+          </div>
+          <div class="wk-block">
+            <p class="wk-block-label">Implement</p>
+            <p>Wire Login/Register to FastAPI; redirect on success; guard Dashboard/Chat routes</p>
+          </div>
+          <div class="wk-deliverable"><p>Real login flow working end-to-end; session-restore on refresh decided</p></div>
+        </div>
+
+        <div class="week-card" id="week-16">
+          <span class="wk-num">Week 16</span>
+          <p class="wk-dates">15/12 – 21/12</p>
+          <h4>State management, upload &amp; chat UI</h4>
+          <div class="wk-block">
+            <p class="wk-block-label">Learn</p>
+            <p>Lifting state up / Context (or Zustand), controlled forms, FormData uploads, message-list rendering</p>
+          </div>
+          <div class="wk-block">
+            <p class="wk-block-label">Implement</p>
+            <p>Wire Upload modal, document list + delete, and Chat screen to the live backend endpoints</p>
+          </div>
+          <div class="wk-deliverable"><p>Dashboard + Chat fully interactive — no more placeholders</p></div>
+        </div>
+
+        <div class="week-card" id="week-17">
+          <span class="wk-num">Week 17</span>
+          <p class="wk-dates">22/12 – 28/12</p>
+          <h4>Polish, loading/error states &amp; milestone</h4>
+          <div class="wk-block">
+            <p class="wk-block-label">Learn</p>
+            <p>Loading skeletons, error boundaries, optimistic UI, accessibility (labels, focus, keyboard nav)</p>
+          </div>
+          <div class="wk-block">
+            <p class="wk-block-label">Implement</p>
+            <p>Add every state specified in Part 1: typing indicator, skeleton rows, disabled Upload, retry on failure</p>
+          </div>
+          <div class="wk-deliverable">
+            <p>Frontend fully wired end-to-end, all states handled</p>
+            <span class="milestone-badge">M4 milestone</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="doc-footer">Ref: AI_Engineer_Learning_Plan.md — full 20-week roadmap, requirements &amp; milestones</footer>
+  </main>
+</div>
+</body>
+</html>

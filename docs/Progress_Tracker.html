@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Knowledge Assistant — Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-900:#0F2A44; --blue-800:#163D5E; --blue-600:#2D6E9E; --blue-400:#5FA3D6; --blue-200:#BEDBF0; --blue-100:#E6F1FB;
+    --teal-600:#0F766E; --teal-100:#DBF3F0;
+    --purple-600:#6D4AAE; --purple-100:#ECE6F8;
+    --amber-600:#B4690E; --amber-100:#FBEAD3;
+    --green-600:#2F9E64; --green-100:#DCF3E6;
+    --paper:#EAF2FA; --paper-line:#CFE2F3; --white:#FFFFFF;
+    --ink:#0F2A44; --ink-soft:#3E5C74; --ink-muted:#7C93A6;
+    --mono:'IBM Plex Mono', monospace; --sans:'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink); background:var(--paper);
+    background-image:linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .wrap{ max-width:920px; margin:0 auto; padding:40px 28px 100px; }
+
+  header{ margin-bottom:28px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue-600); margin:0 0 10px; }
+  h1{ font-size:30px; color:var(--blue-900); margin:0 0 10px; font-weight:600; }
+  .sub{ font-size:14.5px; color:var(--ink-soft); max-width:640px; line-height:1.6; margin:0 0 24px; }
+
+  /* progress */
+  .progress-panel{ background:var(--white); border:1px solid var(--paper-line); border-radius:8px; padding:18px 20px; margin-bottom:20px; }
+  .progress-top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
+  .progress-label{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--blue-600); }
+  .progress-count{ font-family:var(--mono); font-size:13px; color:var(--blue-900); font-weight:600; }
+  .bar-track{ height:10px; background:var(--paper); border:1px solid var(--paper-line); border-radius:5px; overflow:hidden; }
+  .bar-fill{ height:100%; background:var(--blue-800); width:0%; transition:width .25s ease; border-radius:5px 0 0 5px; }
+
+  /* controls row */
+  .controls{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:26px; }
+  .filters{ display:flex; flex-wrap:wrap; gap:7px; }
+  .chip{ font-family:var(--mono); font-size:11px; padding:7px 12px; border-radius:16px; border:1.5px solid var(--paper-line); background:var(--white); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .chip .dot{ width:8px; height:8px; border-radius:50%; }
+  .chip.active{ border-color:var(--blue-800); color:var(--blue-900); background:var(--blue-100); font-weight:500; }
+  .actions{ display:flex; gap:8px; }
+  .btn{ font-family:var(--mono); font-size:11.5px; font-weight:500; border-radius:5px; padding:8px 13px; display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--blue-600); background:var(--white); color:var(--blue-800); cursor:pointer; }
+  .btn:hover{ background:var(--blue-100); }
+  .btn.ghost{ border-color:var(--paper-line); color:var(--ink-muted); }
+  .btn .icon{ width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.8; }
+  input[type=file]{ display:none; }
+
+  /* phase group */
+  .phase-heading{ font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--blue-600); border-bottom:2px dashed var(--blue-400); padding-bottom:9px; margin:36px 0 18px; }
+
+  /* week card */
+  .week-card{ background:var(--white); border:1px solid var(--paper-line); border-radius:8px; padding:16px 18px; margin-bottom:14px; transition:opacity .2s, border-color .2s; }
+  .week-card.complete{ border-color:var(--green-600); background:var(--green-100); }
+  .week-card.hidden{ display:none; }
+  .wk-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+  .wk-heading{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .wk-num{ font-family:var(--mono); font-size:11px; color:var(--white); background:var(--blue-800); border-radius:4px; padding:3px 9px; font-weight:600; white-space:nowrap; }
+  .wk-title{ font-size:15px; font-weight:600; color:var(--blue-900); }
+  .wk-dates{ font-family:var(--mono); font-size:10.5px; color:var(--blue-600); }
+  .wk-badges{ display:flex; gap:6px; flex-wrap:wrap; }
+  .badge{ font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; padding:3px 8px; border-radius:4px; font-weight:600; }
+  .badge-web{ background:var(--blue-100); color:var(--blue-800); }
+  .badge-db{ background:var(--teal-100); color:var(--teal-600); }
+  .badge-ai{ background:var(--purple-100); color:var(--purple-600); }
+  .badge-react{ background:var(--amber-100); color:var(--amber-600); }
+  .badge-milestone{ background:var(--green-600); color:var(--white); }
+  .wk-count{ font-family:var(--mono); font-size:10.5px; color:var(--ink-muted); white-space:nowrap; }
+
+  .task-list{ margin-top:10px; display:flex; flex-direction:column; gap:2px; }
+  .task{ display:flex; align-items:flex-start; gap:9px; padding:6px 4px; border-radius:5px; }
+  .task:hover{ background:var(--paper); }
+  .task input[type=checkbox]{ width:15px; height:15px; margin-top:2px; accent-color:var(--blue-800); cursor:pointer; flex-shrink:0; }
+  .task label{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; cursor:pointer; }
+  .task.done label{ color:var(--ink-muted); text-decoration:line-through; }
+  .tag{ font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:.05em; color:var(--blue-600); margin-right:6px; }
+  .task.type-implement .tag{ color:var(--teal-600); }
+  .task.type-deliverable .tag{ color:var(--amber-600); font-weight:600; }
+
+  footer{ font-family:var(--mono); font-size:11px; color:var(--blue-600); border-top:2px dashed var(--blue-400); padding-top:18px; margin-top:36px; }
+  footer p{ margin:0 0 6px; line-height:1.6; }
+
+  @media (max-width:600px){
+    .wrap{ padding:28px 16px 80px; }
+    .controls{ flex-direction:column; align-items:stretch; }
+    .actions{ justify-content:flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">AI Knowledge Assistant · 20-week roadmap</p>
+    <h1>Learning &amp; task tracker</h1>
+    <p class="sub">Every week from the roadmap — Python web (FastAPI), Python AI/LLM, MSSQL, and React — as checkable tasks. Check things off as you go; use Save progress before closing the tab, since nothing is stored automatically.</p>
+  </header>
+
+  <div class="progress-panel">
+    <div class="progress-top">
+      <span class="progress-label">Overall progress</span>
+      <span class="progress-count" id="overall-count">0 / 0 tasks</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="overall-bar"></div></div>
+  </div>
+
+  <div class="controls">
+    <div class="filters" id="filters">
+      <button class="chip active" data-track="all">All</button>
+      <button class="chip" data-track="web"><span class="dot" style="background:var(--blue-600);"></span>Python · web</button>
+      <button class="chip" data-track="db"><span class="dot" style="background:var(--teal-600);"></span>MSSQL / DB</button>
+      <button class="chip" data-track="ai"><span class="dot" style="background:var(--purple-600);"></span>Python · AI</button>
+      <button class="chip" data-track="react"><span class="dot" style="background:var(--amber-600);"></span>React</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="save-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 12l5 5 5-5"/><path d="M4 21h16"/></svg>Save progress</button>
+      <button class="btn" id="load-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M7 12l5-5 5 5"/><path d="M4 3h16"/></svg>Load progress</button>
+      <input type="file" id="file-input" accept="application/json">
+      <button class="btn ghost" id="reset-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M4.5 15a8 8 0 0 0 14.6 2M19.5 9A8 8 0 0 0 5 6.9"/></svg>Reset all</button>
+    </div>
+  </div>
+
+  <div id="cards"></div>
+
+  <footer>
+    <p>Save progress downloads a small JSON file — reload it with Load progress next time you open this page (browser storage is intentionally not used, so your data stays a plain file you control).</p>
+    <p>Ref: AI_Engineer_Learning_Plan.md &amp; React_Frontend_Wireframe_And_Plan.html — full roadmap, requirements, wireframe and milestones.</p>
+  </footer>
+</div>
+
+<script>
+const WEEKS = [
+  { num:1, dates:"01/09–07/09", phase:"Phase 1 — Python & web foundations", title:"Python refresher & environment setup", tracks:["web"], tasks:[
+    {t:"learn", l:"OOP in Python, virtual envs, pip, type hints, error handling"},
+    {t:"implement", l:"Set up VS Code, Git, GitHub repo ai-knowledge-assistant; build CLI to-do app with classes + file storage"},
+    {t:"deliverable", l:"GitHub repo initialized with README and project structure"}
+  ]},
+  { num:2, dates:"08/09–14/09", phase:"Phase 1 — Python & web foundations", title:"Web basics with FastAPI", tracks:["web"], tasks:[
+    {t:"learn", l:"HTTP basics, REST principles, FastAPI routing, Pydantic models"},
+    {t:"implement", l:"Build FastAPI app with /health and /items CRUD endpoints (in-memory)"},
+    {t:"deliverable", l:"FastAPI app running locally with Swagger docs (/docs) working"}
+  ]},
+  { num:3, dates:"15/09–21/09", phase:"Phase 1 — Python & web foundations", title:"Databases — SQLite + SQLAlchemy", tracks:["db"], tasks:[
+    {t:"learn", l:"SQL basics, ORM concepts, SQLAlchemy models, Alembic migrations"},
+    {t:"implement", l:"Replace in-memory storage with SQLite via SQLAlchemy; create User and Document models"},
+    {t:"deliverable", l:"Persistent CRUD API backed by SQLite"}
+  ]},
+  { num:4, dates:"22/09–28/09", phase:"Phase 1 — Python & web foundations", title:"Authentication", tracks:["web"], milestone:"M1", tasks:[
+    {t:"learn", l:"Password hashing (bcrypt), JWT tokens, OAuth2 password flow in FastAPI"},
+    {t:"implement", l:"Build /register and /login endpoints; protect routes with JWT"},
+    {t:"deliverable", l:"M1 — Working FastAPI CRUD app with SQLite, basic auth"}
+  ]},
+  { num:5, dates:"29/09–05/10", phase:"Phase 2 — Backend depth & database scaling", title:"File uploads & storage", tracks:["web"], tasks:[
+    {t:"learn", l:"Handling file uploads in FastAPI, text extraction (PyPDF2/pdfplumber)"},
+    {t:"implement", l:"Build /documents/upload endpoint that saves file + extracts raw text"},
+    {t:"deliverable", l:"Users can upload PDFs; text is extracted and stored"}
+  ]},
+  { num:6, dates:"06/10–12/10", phase:"Phase 2 — Backend depth & database scaling", title:"MSSQL migration", tracks:["db"], tasks:[
+    {t:"learn", l:"Installing MSSQL (or Azure SQL free tier), pyodbc/SQLAlchemy MSSQL dialect"},
+    {t:"implement", l:"Migrate models from SQLite to MSSQL; support both via env variable"},
+    {t:"deliverable", l:"App runs against MSSQL locally"}
+  ]},
+  { num:7, dates:"13/10–19/10", phase:"Phase 2 — Backend depth & database scaling", title:"API design best practices", tracks:["web"], tasks:[
+    {t:"learn", l:"Pagination, filtering, error handling standards, API versioning, Postman testing"},
+    {t:"implement", l:"Add pagination to /documents, proper error responses, request validation"},
+    {t:"deliverable", l:"Clean, documented API collection (Postman/Swagger)"}
+  ]},
+  { num:8, dates:"20/10–26/10", phase:"Phase 2 — Backend depth & database scaling", title:"Testing", tracks:["web","db"], milestone:"M2", tasks:[
+    {t:"learn", l:"Pytest basics, mocking DB/services, test coverage"},
+    {t:"implement", l:"Write unit tests for auth and document services"},
+    {t:"deliverable", l:"M2 — MSSQL migration + document upload/storage working, with tests"}
+  ]},
+  { num:9, dates:"27/10–02/11", phase:"Phase 3 — AI/ML foundations & LLM integration", title:"AI/ML fundamentals", tracks:["ai"], tasks:[
+    {t:"learn", l:"Core ML concepts (supervised/unsupervised), NumPy/Pandas, scikit-learn basics"},
+    {t:"implement", l:"Build a text classification exercise (spam/ham) with scikit-learn"},
+    {t:"deliverable", l:"Jupyter notebook with a working classifier + evaluation metrics"}
+  ]},
+  { num:10, dates:"03/11–09/11", phase:"Phase 3 — AI/ML foundations & LLM integration", title:"NLP & embeddings", tracks:["ai"], tasks:[
+    {t:"learn", l:"Tokenization, embeddings, vector similarity, intro to transformers (Hugging Face)"},
+    {t:"implement", l:"Generate embeddings for uploaded document text with a sentence-transformer model"},
+    {t:"deliverable", l:"Script that converts document chunks into embeddings"}
+  ]},
+  { num:11, dates:"10/11–16/11", phase:"Phase 3 — AI/ML foundations & LLM integration", title:"Vector store & retrieval", tracks:["ai","db"], tasks:[
+    {t:"learn", l:"Vector databases (FAISS or ChromaDB), chunking strategies, similarity search"},
+    {t:"implement", l:"Store embeddings in FAISS/Chroma; build a /search endpoint for relevant chunks"},
+    {t:"deliverable", l:"Working semantic search over uploaded documents"}
+  ]},
+  { num:12, dates:"17/11–23/11", phase:"Phase 3 — AI/ML foundations & LLM integration", title:"LLM integration", tracks:["ai","web"], milestone:"M3", tasks:[
+    {t:"learn", l:"Prompt engineering, LLM APIs (OpenAI/Anthropic), LangChain basics for RAG chains"},
+    {t:"implement", l:"Build /chat endpoint — retrieve chunks + send to LLM + return grounded answer"},
+    {t:"deliverable", l:"M3 — RAG chat pipeline functional (retrieval + LLM answer)"}
+  ]},
+  { num:13, dates:"24/11–30/11", phase:"Phase 4 — Backend polish", title:"Chat history & context management", tracks:["web","db"], tasks:[
+    {t:"learn", l:"Conversation memory patterns, context window management, structured chat logs"},
+    {t:"implement", l:"Persist chat history per user/session in DB; support multi-turn conversations"},
+    {t:"deliverable", l:"Chat history visible and retrievable per user via API"}
+  ]},
+  { num:14, dates:"01/12–07/12", phase:"Phase 5 — React frontend", title:"React fundamentals & wireframe implementation", tracks:["react"], tasks:[
+    {t:"learn", l:"JSX, components, props vs state, useState/useEffect, Vite setup"},
+    {t:"implement", l:"Scaffold the app; build the 4 wireframed screens as static components with placeholder data"},
+    {t:"deliverable", l:"Navigable React app matching the wireframe on localhost:5173"}
+  ]},
+  { num:15, dates:"08/12–14/12", phase:"Phase 5 — React frontend", title:"Routing, auth & API integration", tracks:["react","web"], tasks:[
+    {t:"learn", l:"React Router, fetch/axios, storing JWT in memory/Context, handling 401s"},
+    {t:"implement", l:"Wire Login/Register to FastAPI; redirect on success; guard Dashboard/Chat routes"},
+    {t:"deliverable", l:"Real login flow working end-to-end against the backend"}
+  ]},
+  { num:16, dates:"15/12–21/12", phase:"Phase 5 — React frontend", title:"State management, upload & chat UI", tracks:["react","web"], tasks:[
+    {t:"learn", l:"Lifting state up / Context (or Zustand), controlled forms, FormData uploads"},
+    {t:"implement", l:"Wire Upload modal, document list + delete, and Chat screen to live endpoints"},
+    {t:"deliverable", l:"Dashboard + Chat fully interactive — no more placeholders"}
+  ]},
+  { num:17, dates:"22/12–28/12", phase:"Phase 5 — React frontend", title:"Polish, loading/error states", tracks:["react"], milestone:"M4", tasks:[
+    {t:"learn", l:"Loading skeletons, error boundaries, optimistic UI, accessibility basics"},
+    {t:"implement", l:"Add typing indicator, skeleton rows, disabled Upload, retry on failure"},
+    {t:"deliverable", l:"M4 — React frontend fully wired end-to-end, all states handled"}
+  ]},
+  { num:18, dates:"29/12–04/01", phase:"Phase 6 — Dockerization, testing & deployment", title:"Dockerization & extra AI feature", tracks:["web","react","db"], tasks:[
+    {t:"learn", l:"Docker basics, multi-stage builds, Docker Compose for multi-service apps"},
+    {t:"implement", l:"Dockerize frontend and backend; add a summarization or sentiment-analysis feature"},
+    {t:"deliverable", l:"docker-compose up runs the full stack (frontend, backend, db) locally"}
+  ]},
+  { num:19, dates:"05/01–11/01", phase:"Phase 6 — Dockerization, testing & deployment", title:"Testing pass & documentation", tracks:["web","react"], tasks:[
+    {t:"learn", l:"React Testing Library basics, writing a followable README, architecture diagrams"},
+    {t:"implement", l:"Add component tests (Login form, Chat input); finalize backend test coverage"},
+    {t:"deliverable", l:"Tested app with clear documentation"}
+  ]},
+  { num:20, dates:"12/01–18/01", phase:"Phase 6 — Dockerization, testing & deployment", title:"Deployment", tracks:["web","react","db"], milestone:"M5", tasks:[
+    {t:"learn", l:"Deploying React (Vercel/Netlify) and FastAPI (Render/Railway), CORS configuration"},
+    {t:"implement", l:"Deploy both frontend and backend; connect to hosted MSSQL/Azure SQL; smoke test"},
+    {t:"deliverable", l:"M5 — Full app polished, Dockerized, deployed, documented on GitHub"}
+  ]}
+];
+
+const TRACK_LABEL = { web:"Python · web", db:"MSSQL / DB", ai:"Python · AI", react:"React" };
+const state = {};
+let totalTasks = 0;
+
+function taskId(w, i){ return `w${w.num}-t${i}`; }
+
+function buildCards(){
+  const container = document.getElementById('cards');
+  let currentPhase = "";
+  WEEKS.forEach(w => {
+    if (w.phase !== currentPhase){
+      currentPhase = w.phase;
+      const h = document.createElement('div');
+      h.className = 'phase-heading';
+      h.textContent = currentPhase;
+      container.appendChild(h);
+    }
+    const card = document.createElement('div');
+    card.className = 'week-card';
+    card.dataset.tracks = w.tracks.join(',');
+
+    const badges = w.tracks.map(tr => `<span class="badge badge-${tr}">${TRACK_LABEL[tr]}</span>`).join('');
+    const milestoneBadge = w.milestone ? `<span class="badge badge-milestone">${w.milestone}</span>` : '';
+
+    let taskHtml = '';
+    w.tasks.forEach((task, i) => {
+      const id = taskId(w, i);
+      state[id] = false;
+      totalTasks++;
+      const tagLabel = task.t === 'learn' ? 'Learn' : task.t === 'implement' ? 'Implement' : 'Deliverable';
+      taskHtml += `
+        <div class="task type-${task.t}" data-id="${id}">
+          <input type="checkbox" id="${id}">
+          <label for="${id}"><span class="tag">${tagLabel}</span>${task.l}</label>
+        </div>`;
+    });
+
+    card.innerHTML = `
+      <div class="wk-top">
+        <div class="wk-heading">
+          <span class="wk-num">Week ${w.num}</span>
+          <span class="wk-title">${w.title}</span>
+          <span class="wk-dates">${w.dates}</span>
+        </div>
+        <div class="wk-badges">${badges}${milestoneBadge}</div>
+      </div>
+      <div class="task-list">${taskHtml}</div>
+      <div style="margin-top:8px; text-align:right;"><span class="wk-count" data-count-for="${w.num}">0 / ${w.tasks.length}</span></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function updateProgress(){
+  let done = 0;
+  document.querySelectorAll('.week-card').forEach((card, idx) => {
+    const w = WEEKS[idx];
+    let cardDone = 0;
+    w.tasks.forEach((task, i) => {
+      const id = taskId(w, i);
+      if (state[id]) { cardDone++; done++; }
+      const taskEl = card.querySelector(`.task[data-id="${id}"]`);
+      if (taskEl) taskEl.classList.toggle('done', !!state[id]);
+    });
+    card.classList.toggle('complete', cardDone === w.tasks.length);
+    const countEl = card.querySelector(`[data-count-for="${w.num}"]`);
+    if (countEl) countEl.textContent = `${cardDone} / ${w.tasks.length}`;
+  });
+  document.getElementById('overall-count').textContent = `${done} / ${totalTasks} tasks`;
+  document.getElementById('overall-bar').style.width = totalTasks ? `${(done/totalTasks*100).toFixed(1)}%` : '0%';
+}
+
+function attachCheckboxHandlers(){
+  document.querySelectorAll('.task input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      state[cb.id] = cb.checked;
+      updateProgress();
+    });
+  });
+}
+
+function applyFilter(track){
+  document.querySelectorAll('.week-card').forEach(card => {
+    const tracks = card.dataset.tracks.split(',');
+    card.classList.toggle('hidden', track !== 'all' && !tracks.includes(track));
+  });
+  document.querySelectorAll('.phase-heading').forEach(h => {
+    let sibling = h.nextElementSibling;
+    let anyVisible = false;
+    while (sibling && !sibling.classList.contains('phase-heading')){
+      if (sibling.classList.contains('week-card') && !sibling.classList.contains('hidden')) anyVisible = true;
+      sibling = sibling.nextElementSibling;
+    }
+    h.classList.toggle('hidden', !anyVisible);
+  });
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  applyFilter(chip.dataset.track);
+});
+
+document.getElementById('save-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ai-knowledge-assistant-progress.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('load-btn').addEventListener('click', () => {
+  document.getElementById('file-input').click();
+});
+
+document.getElementById('file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      const loaded = JSON.parse(evt.target.result);
+      Object.keys(loaded).forEach(id => {
+        if (id in state){
+          state[id] = !!loaded[id];
+          const cb = document.getElementById(id);
+          if (cb) cb.checked = state[id];
+        }
+      });
+      updateProgress();
+    } catch(err){
+      alert('Could not read that file — make sure it is a progress JSON exported from this page.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if (!confirm('Reset all checked tasks? This cannot be undone unless you have a saved progress file.')) return;
+  Object.keys(state).forEach(id => { state[id] = false; });
+  document.querySelectorAll('.task input[type=checkbox]').forEach(cb => cb.checked = false);
+  updateProgress();
+});
+
+buildCards();
+attachCheckboxHandlers();
+updateProgress();
+</script>
+</body>
+</html>
